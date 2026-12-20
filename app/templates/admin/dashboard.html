@@ -82,13 +82,10 @@
         <div class="admin-product-list">
             {% for product in products %}
                 <article class="admin-product">
-                    {% if product['image_filename'] %}
+                    {% if product['images'] %}
                         <img
                             class="admin-product-image"
-                            src="{{ url_for(
-                                'admin.product_photo_preview',
-                                product_id=product['id']
-                            ) }}"
+                            src="{{ product['images'][0]['url'] }}"
                             alt="{{ product['name'] }}"
                         >
                     {% else %}
@@ -112,7 +109,7 @@
 
                         <p>
                             <strong>Photo:</strong>
-                            {{ "Uploaded" if product['image_filename'] else "Not uploaded" }}
+                            {{ "Uploaded" if product['images'] else "Not uploaded" }}
                         </p>
 
                         <div class="admin-product-actions">
@@ -127,7 +124,7 @@
                                 'admin.upload_product_photo',
                                 product_id=product['id']
                             ) }}">
-                                {{ "Replace photo" if product['image_filename'] else "Upload photo" }}
+                                {{ "Replace photo" if product['images'] else "Upload photo" }}
                             </a>
 
                             <a

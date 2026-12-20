@@ -215,6 +215,8 @@ def dashboard():
     """Display the administrator dashboard."""
     db = get_db()
 
+    from ..shop import attach_product_images
+
     products = db.execute(
         """
         SELECT id, slug, name, price, status, image_filename
@@ -222,6 +224,11 @@ def dashboard():
         ORDER BY created_at DESC, id DESC
         """
     ).fetchall()
+
+    products = [
+        attach_product_images(product)
+        for product in products
+    ]
 
     new_order_count = db.execute(
         """
