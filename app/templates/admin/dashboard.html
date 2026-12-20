@@ -120,6 +120,21 @@
                                 Edit product
                             </a>
 
+                            <form
+                                method="post"
+                                action="{{ url_for('admin.delete_product', product_id=product['id']) }}"
+                                onsubmit="return confirm('Delete this product? This cannot be undone.');"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+                                <button type="submit" class="secondary-button">
+                                    Delete product
+                                </button>
+                            </form>
+
                             <a href="{{ url_for(
                                 'admin.upload_product_photo',
                                 product_id=product['id']

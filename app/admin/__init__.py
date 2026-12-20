@@ -376,6 +376,50 @@ def edit_product(product_id):
     return render_product_form(product=product)
 
 
+@bp.post("/products/<int:product_id>/delete")
+@login_required
+def delete_product(product_id):
+    """Delete a product only when it has no customer order history."""
+    db = get_db()
+
+    product = db.execute(
+        "SELECT id, name FROM products WHERE id = ?",
+        (product_id,),
+    ).fetchone()
+
+    if product is None:
+        abort(404)
+
+    linked_order = db.execute(
+        "SELECT 1 FROM order_items WHERE product_id = ? LIMIT 1",
+        (product_id,),
+    ).fetchone()
+
+    if linked_order:
+        flash(
+            "This product cannot be deleted because it is linked to an order.",
+            "error",
+        )
+        return redirect(url_for("admin.dashboard"))
+
+    try:
+        db.execute(
+            "DELETE FROM product_images WHERE product_id = ?",
+            (product_id,),
+        )
+        db.execute(
+            "DELETE FROM products WHERE id = ?",
+            (product_id,),
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    flash(f"{product['name']} deleted successfully.", "success")
+    return redirect(url_for("admin.dashboard"))
+
+
 @bp.post("/logout")
 @login_required
 def logout():
