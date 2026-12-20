@@ -109,3 +109,19 @@ CREATE INDEX IF NOT EXISTS idx_orders_status
 
 CREATE INDEX IF NOT EXISTS idx_order_items_product_id
     ON order_items(product_id);
+
+
+-- Multiple photos per product, including images stored in S3.
+CREATE TABLE IF NOT EXISTS product_images (
+    id INTEGER PRIMARY KEY,
+    product_id INTEGER NOT NULL
+        REFERENCES products(id) ON DELETE CASCADE,
+    storage_key TEXT NOT NULL UNIQUE,
+    display_order INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (
+        strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+    )
+);
+
+CREATE INDEX IF NOT EXISTS idx_product_images_product_order
+    ON product_images(product_id, display_order);

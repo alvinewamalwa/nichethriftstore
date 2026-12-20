@@ -28,51 +28,45 @@
         <div class="product-grid">
             {% for product in products %}
                 <article class="product-card">
-                    <a
-                        class="product-link"
-                        href="{{ url_for(
-                            'shop.product_detail',
-                            slug=product['slug']
-                        ) }}"
-                    >
-                        <div class="product-image-wrapper">
-                            {% if product['image_filename'] %}
-                                <img
-                                    class="product-image"
-                                    src="{{ url_for(
-                                        'shop.product_image',
-                                        filename=product['image_filename']
-                                    ) }}"
-                                    alt="{{ product['name'] }}"
-                                    loading="lazy"
-                                >
-                            {% else %}
-                                <div class="product-image-placeholder">
-                                    <span>Photo coming soon</span>
-                                </div>
-                            {% endif %}
+                    <div class="product-image-wrapper product-slider"
+                         data-images='{{ product["images"] | map(attribute="url") | list | tojson }}'>
+                        {% if product['images'] %}
+                            <a class="product-slider-link"
+                               href="{{ url_for('shop.product_detail', slug=product['slug']) }}">
+                                <img class="product-image"
+                                     src="{{ product['images'][0]['url'] }}"
+                                     alt="{{ product['name'] }} - photo 1"
+                                     loading="lazy">
+                            </a>
 
-                            {% if product['status'] == 'reserved' %}
-                                <span class="product-badge reserved-badge">
-                                    RESERVED
-                                </span>
-                            {% elif product['status'] == 'sold' %}
-                                <span class="product-badge sold-badge">
-                                    SOLD
-                                </span>
+                            {% if product['images']|length > 1 %}
+                                <button class="slider-arrow slider-prev" type="button" aria-label="Previous photo">‹</button>
+                                <button class="slider-arrow slider-next" type="button" aria-label="Next photo">›</button>
+                                <span class="slider-counter">1 / {{ product['images']|length }}</span>
                             {% endif %}
-                        </div>
+                        {% else %}
+                            <div class="product-image-placeholder">
+                                <span>Photo coming soon</span>
+                            </div>
+                        {% endif %}
 
+                        {% if product['status'] == 'reserved' %}
+                            <span class="product-badge reserved-badge">RESERVED</span>
+                        {% elif product['status'] == 'sold' %}
+                            <span class="product-badge sold-badge">SOLD</span>
+                        {% endif %}
+                    </div>
+
+                    <a class="product-link"
+                       href="{{ url_for('shop.product_detail', slug=product['slug']) }}">
                         <div class="product-info">
                             <h3>{{ product['name'] }}</h3>
-
-                            <p class="product-price">
-                                KSh {{ "{:,}".format(product['price']) }}
-                            </p>
-
+                            <p class="product-price">KSh {{ "{:,}".format(product['price']) }}</p>
                             <p class="product-meta">
                                 {% if product['size'] %}
                                     Size: {{ product['size'] }}
+                                {% elif product['description'] %}
+                                    {{ product['description'] }}
                                 {% else %}
                                     Size not specified
                                 {% endif %}
@@ -97,4 +91,43 @@
         something that feels like you.
     </p>
 </section>
+<script>
+document.querySelectorAll(".product-slider").forEach((slider) => {
+    let images;
+
+    try {
+        images = JSON.parse(slider.dataset.images || "[]");
+    } catch (error) {
+        console.error("Invalid product images:", error);
+        return;
+    }
+
+    if (images.length < 2) return;
+
+    let current = 0;
+    const image = slider.querySelector(".product-image");
+    const counter = slider.querySelector(".slider-counter");
+    const previous = slider.querySelector(".slider-prev");
+    const next = slider.querySelector(".slider-next");
+
+    function showImage(direction) {
+        current = (current + direction + images.length) % images.length;
+        image.src = images[current];
+        image.alt = `Product photo ${current + 1}`;
+        counter.textContent = `${current + 1} / ${images.length}`;
+    }
+
+    previous.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        showImage(-1);
+    });
+
+    next.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        showImage(1);
+    });
+});
+</script>
 {% endblock %}

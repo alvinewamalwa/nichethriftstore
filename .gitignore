@@ -5,3 +5,13 @@ __pycache__/
 instance/
 .pytest_cache/
 .coverage
+
+# Local catalogue processing and database backups
+backups/
+work/
+*.sqlite
+*.sqlite3
+*.db
+
+# Local template backups
+*.before_slider_fix

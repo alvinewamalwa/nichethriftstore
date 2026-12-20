@@ -10,12 +10,62 @@ from flask import (
     render_template,
     request,
     send_from_directory,
+    url_for,
 )
 
 from ..db import get_db
 from ..order_services import expire_reservations
 
 bp = Blueprint("shop", __name__)
+
+S3_PUBLIC_BASE_URL = (
+    "https://nichethriftstore-product-images-365926449695"
+    ".s3.eu-north-1.amazonaws.com"
+)
+
+
+def attach_product_images(product):
+    """Attach ordered gallery image URLs to a product."""
+    if product is None:
+        return None
+
+    product = dict(product)
+    rows = get_db().execute(
+        """
+        SELECT storage_key
+        FROM product_images
+        WHERE product_id = ?
+        ORDER BY display_order ASC, id ASC
+        """,
+        (product["id"],),
+    ).fetchall()
+
+    images = []
+
+    for row in rows:
+        key = row["storage_key"]
+
+        if key.startswith("local:"):
+            image_url = url_for(
+                "shop.product_image",
+                filename=key.removeprefix("local:")
+            )
+        else:
+            image_url = f"{S3_PUBLIC_BASE_URL}/{key.lstrip('/')}"
+
+        images.append({"url": image_url})
+
+    # Keep older products with a single local image working.
+    if not images and product.get("image_filename"):
+        images.append({
+            "url": url_for(
+                "shop.product_image",
+                filename=product["image_filename"]
+            )
+        })
+
+    product["images"] = images
+    return product
 
 
 def get_public_product(slug):
@@ -24,7 +74,7 @@ def get_public_product(slug):
     db = get_db()
     expire_reservations(db)
 
-    return db.execute(
+    product = db.execute(
         """
         SELECT id, slug, name, description, price, size,
                item_condition, status, image_filename
@@ -34,6 +84,8 @@ def get_public_product(slug):
         """,
         (slug,),
     ).fetchone()
+
+    return attach_product_images(product)
 
 
 @bp.get("/")
@@ -50,15 +102,15 @@ def index():
         FROM products
         WHERE status IN ('available', 'reserved', 'sold')
         ORDER BY
-            CASE status
-                WHEN 'available' THEN 0
-                WHEN 'reserved' THEN 1
-                WHEN 'sold' THEN 2
-            END,
-            created_at DESC,
+            COALESCE(source_posted_at, created_at) DESC,
             id DESC
         """
     ).fetchall()
+
+    products = [
+        attach_product_images(product)
+        for product in products
+    ]
 
     return render_template(
         "shop/index.html",
@@ -103,6 +155,8 @@ def create_order(slug):
 
     if product is None:
         abort(404)
+
+    product = attach_product_images(product)
 
     form_data = {
         "customer_name": request.form.get(

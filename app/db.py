@@ -51,6 +51,24 @@ def init_db():
             "ALTER TABLE products ADD COLUMN image_filename TEXT"
         )
 
+    # Safely extend products for Instagram inventory migration.
+    product_columns = {
+        row["name"]
+        for row in db.execute("PRAGMA table_info(products)").fetchall()
+    }
+
+    if "source_post_id" not in product_columns:
+        db.execute("ALTER TABLE products ADD COLUMN source_post_id TEXT")
+
+    if "source_posted_at" not in product_columns:
+        db.execute("ALTER TABLE products ADD COLUMN source_posted_at TEXT")
+
+    db.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_products_source_post_id
+        ON products(source_post_id)
+        WHERE source_post_id IS NOT NULL
+    """)
+
     # Safely extend older orders tables.
     order_columns = {
         row["name"]

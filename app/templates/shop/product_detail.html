@@ -20,16 +20,18 @@
                 </span>
             {% endif %}
 
-            {% if product['image_filename'] %}
-                <img
-                    class="product-detail-photo"
-                    src="{{ url_for(
-                        'shop.product_image',
-                        filename=product['image_filename']
-                    ) }}"
-                    alt="{{ product['name'] }}"
-                    loading="lazy"
-                >
+            {% if product['images'] %}
+                <div class="product-detail-gallery">
+                    {% for image in product['images'] %}
+                        <img
+                            class="product-detail-photo"
+                            src="{{ image['url'] }}"
+                            alt="{{ product['name'] }} - photo {{ loop.index }}"
+                            loading="{{ 'eager' if loop.first else 'lazy' }}"
+                            style="width:100%; height:auto; object-fit:contain; display:block; margin-bottom:12px;"
+                        >
+                    {% endfor %}
+                </div>
             {% else %}
                 <div
                     class="product-image-placeholder product-detail-image"
@@ -59,9 +61,11 @@
                 {{ product['item_condition']|replace('_', ' ')|title }}
             </p>
 
-            <p class="detail-description">
-                {{ product['description'] or 'No description available yet.' }}
-            </p>
+            {% if product['description'] %}
+                <p class="detail-description">
+                    {{ product['description'] }}
+                </p>
+            {% endif %}
 
             {% if product['status'] == 'available' %}
                 <p class="availability available-text">
