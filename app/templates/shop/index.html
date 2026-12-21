@@ -13,6 +13,20 @@
 </section>
 
 <section class="catalogue">
+    <form class="catalogue-search" method="GET" action="{{ url_for('shop.index') }}">
+        <input
+            type="search"
+            name="q"
+            value="{{ search_query }}"
+            placeholder="Search jeans, dresses, jackets..."
+            aria-label="Search products"
+        >
+        <button type="submit">Search</button>
+        {% if search_query %}
+            <a href="{{ url_for('shop.index') }}">Clear</a>
+        {% endif %}
+    </form>
+
     <div class="section-heading">
         <div>
             <p class="eyebrow">THE COLLECTION</p>
@@ -78,8 +92,13 @@
         </div>
     {% else %}
         <div class="empty-catalogue">
-            <h3>Our collection is being prepared.</h3>
-            <p>Check back soon to discover our latest thrift finds.</p>
+            {% if search_query %}
+                <h3>No matching products found.</h3>
+                <p>Try another search, or clear your search to explore the collection.</p>
+            {% else %}
+                <h3>Our collection is being prepared.</h3>
+                <p>Check back soon to discover our latest thrift finds.</p>
+            {% endif %}
         </div>
     {% endif %}
 </section>

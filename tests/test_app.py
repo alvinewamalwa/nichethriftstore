@@ -127,3 +127,34 @@ def test_seeding_is_repeatable(app):
         ).fetchone()[0]
 
     assert count == 4
+
+
+def test_homepage_search_finds_matching_products(app, client):
+    seed_sample_products(app)
+
+    response = client.get("/", query_string={"q": "denim"})
+
+    assert response.status_code == 200
+    assert b"Classic Denim Jacket" in response.data
+    assert b"Casual Cotton Shirt" not in response.data
+
+
+def test_available_search_excludes_sold_products(app, client):
+    seed_sample_products(app)
+
+    response = client.get("/", query_string={"q": "available"})
+
+    assert response.status_code == 200
+    assert b"Classic Denim Jacket" in response.data
+    assert b"Vintage Knit Sweater" not in response.data
+
+
+def test_available_search_combines_with_product_terms(app, client):
+    seed_sample_products(app)
+
+    response = client.get("/", query_string={"q": "available denim"})
+
+    assert response.status_code == 200
+    assert b"Classic Denim Jacket" in response.data
+    assert b"Casual Cotton Shirt" not in response.data
+    assert b"Vintage Knit Sweater" not in response.data

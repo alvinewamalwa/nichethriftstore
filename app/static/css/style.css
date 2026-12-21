@@ -579,3 +579,55 @@ h1 {
     object-fit: contain !important;
     object-position: center;
 }
+
+/* Storefront product search */
+.catalogue-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.catalogue-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: inherit;
+    font: inherit;
+}
+
+.catalogue-search input:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.catalogue-search button {
+    padding: 13px 22px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--color-primary);
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.catalogue-search a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+@media (max-width: 480px) {
+    .catalogue-search {
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .catalogue-search input {
+        flex-basis: 100%;
+    }
+}

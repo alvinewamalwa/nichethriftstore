@@ -90,22 +90,51 @@ def get_public_product(slug):
 
 @bp.get("/")
 def index():
-    """Display available, reserved and sold products publicly."""
+    """Display and search publicly visible products."""
 
     db = get_db()
     expire_reservations(db)
 
-    products = db.execute(
-        """
+    search_query = request.args.get("q", "").strip()[:100]
+    terms = search_query.lower().split()
+
+    available_only = "available" in terms
+    terms = [term for term in terms if term != "available"]
+
+    conditions = ["status IN ('available', 'reserved', 'sold')"]
+    parameters = []
+
+    if available_only:
+        conditions.append("status = 'available'")
+
+    searchable_fields = (
+        "name",
+        "description",
+        "size",
+        "item_condition",
+    )
+
+    for term in terms:
+        conditions.append(
+            "(" + " OR ".join(
+                f"LOWER(COALESCE({field}, '')) LIKE ?"
+                for field in searchable_fields
+            ) + ")"
+        )
+        pattern = f"%{term}%"
+        parameters.extend([pattern] * len(searchable_fields))
+
+    sql = f"""
         SELECT id, slug, name, description, price, size,
                item_condition, status, image_filename
         FROM products
-        WHERE status IN ('available', 'reserved', 'sold')
+        WHERE {" AND ".join(conditions)}
         ORDER BY
             COALESCE(source_posted_at, created_at) DESC,
             id DESC
-        """
-    ).fetchall()
+    """
+
+    products = db.execute(sql, parameters).fetchall()
 
     products = [
         attach_product_images(product)
@@ -115,6 +144,8 @@ def index():
     return render_template(
         "shop/index.html",
         products=products,
+        search_query=search_query,
+        available_only=available_only,
     )
 
 
