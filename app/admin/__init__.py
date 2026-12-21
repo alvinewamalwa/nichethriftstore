@@ -420,6 +420,46 @@ def delete_product(product_id):
     return redirect(url_for("admin.dashboard"))
 
 
+@bp.post("/products/<int:product_id>/images/<int:image_id>/delete")
+@login_required
+def delete_product_image(product_id, image_id):
+    """Remove one image from a product gallery."""
+    db = get_db()
+
+    image = db.execute(
+        """
+        SELECT id
+        FROM product_images
+        WHERE id = ? AND product_id = ?
+        """,
+        (image_id, product_id),
+    ).fetchone()
+
+    if image is None:
+        abort(404)
+
+    try:
+        db.execute(
+            "DELETE FROM product_images WHERE id = ? AND product_id = ?",
+            (image_id, product_id),
+        )
+        db.execute(
+            """
+            UPDATE products
+            SET updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+            WHERE id = ?
+            """,
+            (product_id,),
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    flash("Photo deleted from product gallery.", "success")
+    return redirect(url_for("admin.dashboard"))
+
+
 @bp.post("/logout")
 @login_required
 def logout():

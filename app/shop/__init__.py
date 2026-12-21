@@ -32,7 +32,7 @@ def attach_product_images(product):
     product = dict(product)
     rows = get_db().execute(
         """
-        SELECT storage_key
+        SELECT id, storage_key
         FROM product_images
         WHERE product_id = ?
         ORDER BY display_order ASC, id ASC
@@ -53,7 +53,7 @@ def attach_product_images(product):
         else:
             image_url = f"{S3_PUBLIC_BASE_URL}/{key.lstrip('/')}"
 
-        images.append({"url": image_url})
+        images.append({"id": row["id"], "url": image_url})
 
     # Keep older products with a single local image working.
     if not images and product.get("image_filename"):
