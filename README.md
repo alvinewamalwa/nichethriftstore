@@ -1,82 +1,115 @@
-
 # Niche Thrift Store
 
-A small online thrift store being developed with Flask, Python, SQLite, HTML, and CSS.
+A cloud-hosted web application built with Python, Flask, SQLite, HTML and CSS.
 
-## Project status
+I developed this project to gain practical experience with AWS, Linux server administration, cloud networking, application deployment, security and version control.
 
-The project is under active development. The initial milestone covers the application structure, database schema, homepage, and health endpoint.
+## Technology Stack
 
-The catalogue, shopping cart, order requests, and owner administration will be added in later milestones.
+- **Backend:** Python, Flask
+- **Database:** SQLite
+- **Frontend:** HTML, CSS, Jinja
+- **Application server:** Gunicorn
+- **Web server / reverse proxy:** Nginx
+- **Cloud platform:** AWS
+- **Compute:** Amazon Lightsail
+- **Object storage:** Amazon S3
+- **Version control:** Git and GitHub
+- **Domain:** DuckDNS
+- **HTTPS:** Let's Encrypt
+- **Testing:** pytest
 
-## Technology stack
+## Cloud Infrastructure and Deployment
 
-- Python
-- Flask
-- SQLite
-- HTML and CSS
-- pytest
+### AWS Lightsail
+- Provisioned and configured an Ubuntu cloud instance.
+- Connected to the server remotely using SSH.
+- Installed application dependencies and configured the production environment.
+- Deployed application code from GitHub.
+- Configured a static public IP address.
+- Learned how to administer and maintain a Linux server in the cloud.
 
-## Local setup
+### Gunicorn and Nginx
+- Configured Gunicorn as the WSGI application server for Flask.
+- Used Nginx as a reverse proxy to receive web requests and forward them to Gunicorn.
+- Configured the application to run persistently through systemd.
+- Understood the difference between a development server and a production deployment.
 
-### 1. Create and activate the virtual environment
+### Amazon S3
+- Used S3 object storage for product images.
+- Worked with S3 object keys and public image URLs.
+- Connected stored image references to the application's product records.
+- Learned the difference between compute resources and object storage.
 
-On Linux or WSL:
+## Networking and Web Infrastructure
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
+Deploying the application helped me understand how different networking components work together in a real environment.
 
-### 2. Install dependencies
+- **IP addressing:** Worked with a public static IP address assigned to the Lightsail instance.
+- **DNS:** Configured DuckDNS to resolve a hostname to the server's public IP address.
+- **Ports and firewall rules:** Learned how inbound rules control access to services such as SSH and web traffic.
+- **HTTP and HTTPS:** Configured HTTPS and understood how encrypted communication protects traffic between browsers and the server.
+- **TLS/SSL certificates:** Used Let's Encrypt certificates and configured automatic renewal.
+- **HTTP redirection:** Configured HTTP-to-HTTPS redirection.
+- **Reverse proxy:** Understood how Nginx receives client requests and forwards them to Gunicorn.
+- **Client-server architecture:** Followed the journey of a browser request through DNS, the server, reverse proxy and Flask application.
 
-```bash
-python -m pip install -r requirements-dev.txt
-```
+## Security Implementation
 
-### 3. Initialise the database
+Security was an important part of developing and deploying the application.
 
-```bash
-flask --app app init-db
-```
+### Application Security
+- Implemented administrator authentication.
+- Used Werkzeug password hashing and password verification instead of storing plaintext administrator passwords.
+- Protected administrative routes using login checks.
+- Used session management and configured secure session-cookie attributes, including HttpOnly, SameSite and Secure.
+- Integrated CSRF protection for form submissions.
+- Used parameterized SQL queries to reduce SQL injection risks.
+- Validated product information and uploaded images.
+- Restricted accepted image formats and processed uploaded images before storage.
+- Enforced a maximum upload size.
 
-### 4. Run the application
+### Server and Transport Security
+- Used SSH for remote server administration.
+- Configured firewall access rules.
+- Enabled HTTPS using Let's Encrypt.
+- Configured automatic certificate renewal and HTTP-to-HTTPS redirection.
+- Used a persistent service configuration to manage the production application.
 
-```bash
-flask --app app run --debug
-```
+### Secrets and Repository Security
+- Used environment variables for sensitive configuration such as the Flask secret key.
+- Kept the `.env` file out of version control.
+- Used `.gitignore` to exclude sensitive and machine-specific files, including environment files, SQLite databases, backups and local working directories.
+- Avoided committing credentials and private application data to GitHub.
 
-Open http://127.0.0.1:5000 in your browser.
+## Git and Deployment Workflow
 
-### 5. Run the tests
+I used Git and GitHub to manage the application's development and deployment.
 
-In a second terminal, activate the virtual environment and run:
+- Tracked source-code changes using Git.
+- Used GitHub as the remote repository.
+- Committed changes in manageable stages.
+- Pulled updates onto the Lightsail server.
+- Used fast-forward-only pulls to avoid unintended merge commits during deployment.
+- Separated local development files from tracked application source code using `.gitignore`.
+- Used Git status and diff checks to review changes before committing.
 
-```bash
-python -m pytest -v
-```
+## What I Gained
 
-## Health check
+Through this project, I developed practical experience in:
 
-Visit http://127.0.0.1:5000/healthz.
+- Provisioning and managing AWS cloud infrastructure.
+- Linux administration and remote SSH access.
+- Deploying Python web applications using Gunicorn and Nginx.
+- Configuring DNS, public IP addressing, ports and firewall rules.
+- Understanding reverse proxies and client-server communication.
+- Implementing HTTPS and certificate renewal.
+- Using S3 for object storage.
+- Applying authentication, password hashing, session security and CSRF protection.
+- Protecting secrets and sensitive files using environment variables and `.gitignore`.
+- Managing source code and deployment updates with Git and GitHub.
 
-A healthy application should return HTTP 200 and:
+## Project Links
 
-```json
-{"status": "ok"}
-```
-
-The health endpoint checks that the database and expected schema are available.
-
-## Database
-
-The local SQLite database is stored under the `instance/` directory. Database files are excluded from Git.
-
-For development, back up any data you need before resetting or deleting the database. Schema changes may require a database migration or a fresh development database.
-
-## Development principles
-
-- Keep the project free of unapproved paid services.
-- Do not commit passwords, secret keys, environment files, or private customer information.
-- Verify changes with tests before committing them.
-- Online payments are not part of the initial MVP.
+- **Live application:** https://nichethriftstore.duckdns.org
+- **GitHub repository:** https://github.com/alvinewamalwa/nichethriftstore
