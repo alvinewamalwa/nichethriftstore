@@ -217,6 +217,10 @@ h1 {
     background: #8c302b;
 }
 
+.available-badge {
+    background: #21834a;
+}
+
 .empty-catalogue {
     padding: 40px 20px;
     border: 1px dashed var(--color-border);

@@ -68,6 +68,8 @@
                             <span class="product-badge reserved-badge">RESERVED</span>
                         {% elif product['status'] == 'sold' %}
                             <span class="product-badge sold-badge">SOLD</span>
+                        {% elif product['status'] == 'available' %}
+                            <span class="product-badge available-badge">AVAILABLE</span>
                         {% endif %}
                     </div>
 
